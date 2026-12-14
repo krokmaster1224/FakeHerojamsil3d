@@ -73,7 +73,7 @@ ol.scenes button[aria-current=true] span{color:var(--vest-ink)}
   <div id="view">
     <div id="labels"></div>
     <div class="hud top" id="camBtns">
-      <button data-cam="all">전체</button><button data-cam="top">위에서</button><button data-cam="scene">장면 시점</button><button id="follow" aria-pressed="false">제일 따라가기</button><button id="walkBtn" aria-pressed="false">걷기 모드(WASD)</button>
+      <button data-cam="all">전체</button><button data-cam="top">위에서</button><button data-cam="scene">장면 시점</button><button id="follow" aria-pressed="false">제일 따라가기</button><button id="walkBtn" aria-pressed="false">걷기 모드(WASD)</button><button id="groundBtn" aria-pressed="false">지상 보기</button><button id="hideTxtBtn" aria-pressed="false">글자 숨기기</button>
     </div>
     <div class="walkHint" id="walkHint" hidden><b>걷기 모드</b> W·A·S·D 이동 · 드래그로 둘러보기 · Shift 달리기 · F 비행/걷기 전환 · E·Q 위·아래(비행) · Esc 종료<span id="walkInfo"></span></div>
     <div class="pad" id="pad" hidden><button data-k="KeyW" aria-label="앞으로">▲</button><button data-k="KeyA" aria-label="왼쪽">◀</button><button data-k="KeyS" aria-label="뒤로">▼</button><button data-k="KeyD" aria-label="오른쪽">▶</button></div>
@@ -1374,6 +1374,7 @@ function setScene(i, autoplay=true){
   const gEl = document.getElementById('lvG');
   if (sc.ground && !gEl.checked){ gEl.checked = true; L.G.visible = true; autoG = true; }
   else if (!sc.ground && autoG){ gEl.checked = false; L.G.visible = false; autoG = false; }
+  { const b = document.getElementById('groundBtn'); if (b) b.setAttribute('aria-pressed', gEl.checked); }
   stateful.forEach(s => s.obj.visible = (s.from==null || cur>=s.from) && (s.until==null || cur<=s.until));
   pathGroup.clear();
   let maxLen = 0;
@@ -1488,6 +1489,13 @@ function setWalk(on){
   }
 }
 document.getElementById('walkBtn').onclick = () => setWalk(!walk.on);
+/* 상단: 지상 보기 · 글자 숨기기 */
+const gBtn = document.getElementById('groundBtn'), gChk = document.getElementById('lvG');
+const syncG = () => gBtn.setAttribute('aria-pressed', gChk.checked);
+gBtn.onclick = () => { gChk.checked = !gChk.checked; gChk.dispatchEvent(new Event('change')); syncG(); };
+gChk.addEventListener('change', syncG);
+const tBtn = document.getElementById('hideTxtBtn');
+tBtn.onclick = () => { const hide = tBtn.getAttribute('aria-pressed') !== 'true'; tBtn.setAttribute('aria-pressed', hide); labelsEl.style.visibility = hide ? 'hidden' : ''; };
 addEventListener('keydown', e => {
   if (!walk.on || e.target.closest('input')) return;
   if (e.code==='Escape'){ setWalk(false); return; }
